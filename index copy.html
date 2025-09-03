@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Local Guide</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400..700;1,400..700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="index.css">
+    <script type="importmap">
+        {
+          "imports": {
+            "@google/genai": "https://esm.sh/@google/genai@^0.14.0"
+          }
+        }
+    </script>
+    <script type="module" src="index.tsx"></script>
+<link rel="stylesheet" href="/index.css">
+</head>
+<body>
+    <header class="site-header">
+        <h1 id="site-title" style="cursor: pointer;">Your Local Guide</h1>
+        <p>Your AI-powered guide to the best local experiences.</p>
+        <nav class="main-nav">
+            <ul>
+                <li><button id="nav-home" class="nav-button" type="button">Home</button></li>
+                <li><button id="nav-search" class="nav-button" type="button">Search</button></li>
+                <li><button id="nav-library" class="nav-button" type="button">Library</button></li>
+                <li><button id="nav-faq" class="nav-button" type="button">FAQ</button></li>
+                <li><button id="nav-register" class="nav-button" type="button">Register</button></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <section id="home-view">
+            <div class="hero-section">
+                <h2>Discover the Perfect Spot, Instantly.</h2>
+                <p>Tell us what you're looking for, and our AI will curate a personalized guide to the best restaurants in any city. Get started by exploring one of our top guides or create your own!</p>
+            </div>
+            <div class="top-guides-section">
+                <h3 class="view-title">Top Guides</h3>
+                <div id="top-guides-container" class="top-guides-grid">
+                    <!-- Top guides will be injected here by JS -->
+                </div>
+            </div>
+        </section>
+
+        <section id="search-view" class="hidden">
+            <div class="search-panel">
+                <form id="city-form">
+                    <div class="main-search-controls">
+                      <div class="input-group">
+                        <input type="text" id="city-input" placeholder="Enter a city name (e.g., Paris)" aria-label="City Name" required>
+                        <button type="button" id="use-location-button" aria-label="Use my current location" title="Use my current location">
+                          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="24" height="24">
+                              <path d="M12 8c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4zm8.94 3c-.46-4.17-3.77-7.48-7.94-7.94V1h-2v2.06C6.83 3.52 3.52 6.83 3.06 11H1v2h2.06c.46 4.17 3.77 7.48 7.94 7.94V23h2v-2.06c4.17-.46 7.48-3.77 7.94-7.94H23v-2h-2.06zM12 19c-3.87 0-7-3.13-7-7s3.13-7 7-7 7 3.13 7 7-3.13 7-7 7z"></path>
+                          </svg>
+                        </button>
+                      </div>
+                      <button type="submit" id="analyze-button">Find Restaurants</button>
+                    </div>
+
+                    <div class="filter-options">
+                        <h3 class="filter-title">Customize Your Search (Optional)</h3>
+                        <div class="filter-groups">
+                            <fieldset class="dish-fieldset">
+                                <legend>Specific Cuisine or Dish</legend>
+                                <input type="text" id="dish-input" placeholder="e.g., Italian, Pizza, Sushi">
+                            </fieldset>
+                            <fieldset>
+                                <legend>Audience</legend>
+                                <div class="control-group">
+                                    <label><input type="radio" name="audience" value="any" checked> Any</label>
+                                    <label><input type="radio" name="audience" value="local"> Local</label>
+                                    <label><input type="radio" name="audience" value="international"> International</label>
+                                </div>
+                            </fieldset>
+                            <fieldset>
+                                <legend>Price Preference</legend>
+                                <div class="control-group">
+                                    <label><input type="radio" name="price" value="any" checked> Any</label>
+                                    <label><input type="radio" name="price" value="Budget-Friendly"> Budget</label>
+                                    <label><input type="radio" name="price" value="Mid-Range"> Mid-Range</label>
+                                    <label><input type="radio" name="price" value="Fine Dining"> High-End</label>
+                                </div>
+                            </fieldset>
+                            <fieldset id="vibe-filter-group">
+                                <legend>Restaurant Vibe</legend>
+                                <div class="control-group">
+                                    <label><input type="checkbox" name="vibe" value="any" checked> Any</label>
+                                    <label><input type="checkbox" name="vibe" value="traditional"> Traditional</label>
+                                    <label><input type="checkbox" name="vibe" value="modern"> Modern</label>
+                                    <label><input type="checkbox" name="vibe" value="cozy"> Cozy</label>
+                                    <label><input type="checkbox" name="vibe" value="casual"> Casual</label>
+                                    <label><input type="checkbox" name="vibe" value="trendy"> Trendy</label>
+                                    <label><input type="checkbox" name="vibe" value="family-friendly"> Family-Friendly</label>
+                                    <label><input type="checkbox" name="vibe" value="romantic"> Romantic</label>
+                                </div>
+                            </fieldset>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <div class="results-panel">
+                <div id="loader" class="hidden" aria-hidden="true">
+                    <div class="spinner"></div>
+                    <p>Our expert is researching the culinary scene...</p>
+                </div>
+                <div id="results-header" class="hidden">
+                    <h2 id="results-city-name"></h2>
+                    <button id="refresh-guide-button">Refresh Guide</button>
+                </div>
+                <div id="results-container" aria-live="polite"></div>
+                <div id="find-more-container" class="hidden">
+                    <button id="find-more-button">Find More Restaurants</button>
+                </div>
+            </div>
+        </section>
+
+        <section id="library-view" class="hidden">
+            <h2 class="view-title">My Guide Library</h2>
+            <div id="library-grid-container">
+                <!-- Library cards will be injected here by JS -->
+            </div>
+        </section>
+
+        <section id="faq-view" class="hidden">
+            <h2 class="view-title">Frequently Asked Questions</h2>
+            <div class="faq-container">
+                <details class="faq-item">
+                    <summary>How does the AI generate recommendations?</summary>
+                    <p>Our app uses Google's Gemini model. When you enter a city and criteria, the AI performs a real-time, grounded search of the web, analyzing food blogs, review sites, and expert guides to curate a unique list of recommendations tailored to your request.</p>
+                </details>
+                <details class="faq-item">
+                    <summary>Is the information up to date?</summary>
+                    <p>Yes. By using Google Search, the AI can access the latest information, ensuring recommendations are current and relevant, including newly opened restaurants and trending spots.</p>
+                </details>
+                <details class="faq-item">
+                    <summary>Why do I need an account?</summary>
+                    <p>Creating an account allows you to save your generated guides to your personal "Library." This lets you access your favorite curated lists anytime without having to perform the search again.</p>
+                </details>
+                <details class="faq-item">
+                    <summary>Can I search for things other than restaurants?</summary>
+                    <p>Currently, our guide is optimized for restaurants, cafes, and pubs. We are actively working on expanding our capabilities to include local attractions, events, and other experiences. Stay tuned for updates!</p>
+                </details>
+                 <details class="faq-item">
+                    <summary>How does the "Use my current location" button work?</summary>
+                    <p>If you grant permission, this feature uses your browser's geolocation service to find your current coordinates. We then use an AI call to determine the city you're in, making it easier to find great places right where you are.</p>
+                </details>
+            </div>
+        </section>
+
+        <section id="register-view" class="hidden">
+            <h2 class="view-title">Create an Account</h2>
+            <div class="form-container">
+                <form id="register-form">
+                    <p>Sign up to save your guides and access them anytime.</p>
+                    <div class="form-group">
+                        <label for="register-name">Full Name</label>
+                        <input type="text" id="register-name" name="name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="register-email">Email Address</label>
+                        <input type="email" id="register-email" name="email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="register-password">Password</label>
+                        <input type="password" id="register-password" name="password" required>
+                    </div>
+                    <button type="submit" class="form-submit-button">Register</button>
+                </form>
+            </div>
+        </section>
+
+    </main>
+<script type="module" src="/index.tsx"></script>
+</body>
+</html>
